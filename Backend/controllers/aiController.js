@@ -2,7 +2,8 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 const { v4: uuidv4 } = require("uuid");
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({
-  model: "gemini-2.0-flash",
+  // gemini-2.0-flash was shut down on 1 June 2026
+  model: process.env.GEMINI_MODEL || "gemini-3.6-flash",
 });
 let aiSuggestions = [];
 

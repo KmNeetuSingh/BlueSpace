@@ -47,86 +47,6 @@ exports.getTasks = async (req, res) => {
   }
 }
 
-// Temporary debug endpoint to fetch ALL tasks
-exports.getAllTasksDebug = async (req, res) => {
-  console.log('🔍 DEBUG: Fetching ALL tasks from database...')
-  
-  const { createClient } = require('@supabase/supabase-js')
-  const supabaseAdmin = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_KEY,
-    {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false
-      }
-    }
-  )
-  
-  const { data, error } = await supabaseAdmin
-    .from('todos')
-    .select('*')
-    .order('created_at', { ascending: false })
-
-  console.log('📊 ALL TASKS DEBUG:')
-  console.log('- Total tasks in database:', data?.length || 0)
-  console.log('- All tasks:', data)
-  console.log('- Error:', error)
-
-  if (error) {
-    return res.status(500).json({ error: error.message })
-  }
-
-  res.json({
-    message: 'Debug: All tasks fetched',
-    count: data?.length || 0,
-    tasks: data,
-    current_user_id: req.user?.auth_user_id || req.user?.id
-  })
-}
-
-// Test endpoint to fetch all tasks without auth (for debugging RLS)
-exports.testAllTasks = async (req, res) => {
-  try {
-    console.log('🧪 TEST: Fetching ALL tasks without auth...')
-    
-    const { createClient } = require('@supabase/supabase-js')
-    const supabaseAdmin = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_KEY,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      }
-    )
-    
-    const { data, error } = await supabaseAdmin
-      .from('todos')
-      .select('*')
-      .order('created_at', { ascending: false })
-
-    console.log('🧪 TEST Results:')
-    console.log('- Total tasks in database:', data?.length || 0)
-    console.log('- All tasks:', data)
-    console.log('- Error:', error)
-
-    if (error) {
-      return res.status(500).json({ error: error.message })
-    }
-
-    res.json({
-      message: 'Test: All tasks fetched without auth',
-      count: data?.length || 0,
-      tasks: data
-    })
-  } catch (err) {
-    console.error('🚨 TEST Error:', err)
-    res.status(500).json({ error: err.message })
-  }
-}
-
 // Create new task
 exports.createTask = async (req, res) => {
   try {
@@ -204,7 +124,15 @@ exports.createTask = async (req, res) => {
 exports.updateTask = async (req, res) => {
   try {
     const { id } = req.params
-    const changes = req.body
+    // Only editable fields; never let a request change id or user_id
+    const allowed = ['title', 'notes', 'completed', 'priority', 'due_date']
+    const changes = Object.fromEntries(
+      Object.entries(req.body || {}).filter(([key]) => allowed.includes(key))
+    )
+
+    if (Object.keys(changes).length === 0) {
+      return res.status(400).json({ error: 'No valid fields to update' })
+    }
 
     if (!id) {
       return res.status(400).json({ error: 'Task ID is required' })

@@ -1,5 +1,13 @@
 const supabase = require("../config/supabase");
 
+// supabase-js reports "fetch failed" when it cannot reach the project at all
+// (wrong SUPABASE_URL, or the project was paused or deleted).
+function isConnectionError(error) {
+  return error?.name === "AuthRetryableFetchError" || /fetch failed/i.test(error?.message || "");
+}
+
+const DB_UNREACHABLE = "Cannot reach the database. Please try again later.";
+
 exports.register = async (req, res) => {
     try {
       const { email, password, options } = req.body;
@@ -37,6 +45,9 @@ exports.register = async (req, res) => {
 
       if (error) {
         console.error("Supabase signUp error:", error);
+        if (isConnectionError(error)) {
+          return res.status(503).json({ error: DB_UNREACHABLE });
+        }
         return res.status(400).json({ error: error.message });
       }
 
@@ -73,6 +84,10 @@ exports.login = async (req, res) => {
       });
 
       if (authError) {
+        if (isConnectionError(authError)) {
+          console.error("Supabase unreachable during login:", authError.message);
+          return res.status(503).json({ error: DB_UNREACHABLE });
+        }
         return res.status(400).json({ error: authError.message });
       }
 

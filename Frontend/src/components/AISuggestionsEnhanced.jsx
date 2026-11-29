@@ -53,7 +53,7 @@ export default function AIFloatingWidget() {
   const isChecked = (id, index) => checkedItems[id]?.[index] || false
   const toggleExpanded = id => setExpandedId(expandedId === id ? null : id)
 
-  const parseItems = text => text.split('\n').filter(l => l.trim()).map(line => ({ text: line.replace(/^[-*0-9.\[\]]+\s*/, ''), original: line }))
+  const parseItems = text => text.split('\n').filter(l => l.trim()).map(line => ({ text: line.replace(/^[-*0-9.[\]]+\s*/, ''), original: line }))
 
   const addAsTask = async (suggestion) => {
     try {
@@ -77,12 +77,6 @@ export default function AIFloatingWidget() {
       console.error('Error in addAsTask:', error)
       alert('Error adding task: ' + error.message)
     }
-  }
-
-  // Check if all checkboxes are checked for a suggestion
-  const areAllChecked = (suggestion) => {
-    const items = parseItems(suggestion.suggestion)
-    return items.length > 0 && items.every((_, i) => isChecked(suggestion.id, i))
   }
 
   return (

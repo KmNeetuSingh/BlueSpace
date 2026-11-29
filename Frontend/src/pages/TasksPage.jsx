@@ -59,13 +59,15 @@ export default function TasksPage() {
     switch (activeCategory) {
       case 'inbox':
         return matchesFilter && !task.completed
-      case 'today':
+      case 'today': {
         const today = new Date().toISOString().split('T')[0]
         return matchesFilter && task.due_date?.startsWith(today)
-      case 'upcoming':
+      }
+      case 'upcoming': {
         const tomorrow = new Date()
         tomorrow.setDate(tomorrow.getDate() + 1)
         return matchesFilter && task.due_date && new Date(task.due_date) > tomorrow
+      }
       case 'completed':
         return matchesFilter && task.completed
       default:

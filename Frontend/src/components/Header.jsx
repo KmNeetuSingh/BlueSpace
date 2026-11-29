@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { toggleTheme } from '../store/uiSlice'
 import { selectIsAuthenticated, logout } from '../store/authSlice'
@@ -13,7 +13,6 @@ const Header = React.memo(() => {
   const user = useSelector(state => state.auth.user)
   const theme = useSelector(state => state.ui.theme)
   const { t } = useTranslation()
-  const location = useLocation()
 
   const handleToggleTheme = useCallback(() => {
     dispatch(toggleTheme())

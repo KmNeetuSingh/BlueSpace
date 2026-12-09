@@ -1589,6 +1589,32 @@ Handle Error:
 
 ---
 
+## Payments (Free and Pro plans)
+
+BlueSpace sells a Pro subscription through [Dodo Payments](https://dodopayments.com), which acts as merchant of record: it charges buyers worldwide in their local currency, files the sales tax / VAT / GST, and pays out to an Indian bank account.
+
+| | Free | Pro |
+|---|---|---|
+| Tasks | Unlimited | Unlimited |
+| AI suggestions per month | `FREE_AI_PER_MONTH` (10) | `PRO_AI_PER_MONTH` (500, fair use) |
+
+**How it works**
+- Every AI request is counted in `ai_usage` before Gemini is called. Past the limit, `POST /ai` answers `402` with `code: "QUOTA_EXCEEDED"` and the app opens the upgrade screen.
+- `POST /billing/checkout` creates a Dodo hosted checkout and returns its URL. After paying, the buyer comes back to `/?checkout=success`.
+- Dodo calls `POST /billing/webhook`. The signature is checked (Standard Webhooks), then the user's row in `subscriptions` is updated. Pro is on while the status is `active` or `past_due`.
+- `POST /billing/portal` opens Dodo's customer portal, where users cancel, switch plan or change card.
+- Users can read but never write `subscriptions` and `ai_usage` (RLS), so nobody can give themselves Pro.
+
+**Setup**
+1. Run `Backend/supabase-setup.sql` again in the Supabase SQL editor (it is safe to re-run).
+2. Make sure `SUPABASE_SERVICE_KEY` is the real `service_role` key; billing writes fail with the anon key.
+3. In the Dodo dashboard (test mode first): create a subscription product for monthly (and optionally yearly) Pro. Add a webhook endpoint `https://<your-backend>/billing/webhook` and copy its signing secret.
+4. Set the backend env vars listed in `Backend/.env.example` (`DODO_*`, `FRONTEND_URL`).
+5. Set the displayed prices in `Frontend/src/config/pricing.js` to match the Dodo products.
+6. Buy Pro with a Dodo test card, check that the header shows **PRO**, then switch `DODO_PAYMENTS_ENVIRONMENT` to `live_mode` with live keys once Dodo approves your account.
+
+---
+
 ## Troubleshooting Guide
 
 ### Common Issues

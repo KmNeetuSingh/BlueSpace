@@ -9,6 +9,9 @@ const supabase = require("./config/supabase");
 const taskRoutes = require("./routes/taskRoutes");
 const aiRoutes = require("./routes/aiRoute");
 const authRoutes = require("./routes/authRoutes");
+const billingRoutes = require("./routes/billingRoutes");
+const goalRoutes = require("./routes/goalRoutes");
+const billingController = require("./controllers/billingController");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,6 +29,10 @@ app.use(cors({
 // Handle preflight requests
 // app.options("/*", cors());
 
+// Dodo signs the exact bytes it sends, so the webhook must read the raw body.
+// It is registered before express.json(), which would otherwise consume it.
+app.post("/billing/webhook", express.raw({ type: "application/json" }), billingController.handleWebhook);
+
 // Middleware
 app.use(express.json());
 
@@ -33,6 +40,8 @@ app.use(express.json());
 app.use("/tasks", taskRoutes);
 app.use("/ai", aiRoutes);
 app.use("/auth", authRoutes);
+app.use("/billing", billingRoutes);
+app.use("/goals", goalRoutes);
 
 // Health check
 app.get("/health", (req, res) => {

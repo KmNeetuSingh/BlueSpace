@@ -22,7 +22,13 @@ export const createAISuggestion = createAsyncThunk(
       const res = await aiSuggestionsAPI.createSuggestion(payload)
       return res.data
     } catch (err) {
-      return rejectWithValue(err.response?.data?.error || 'Failed to create AI suggestion')
+      const data = err.response?.data
+      // code and usage let the billing slice open the upgrade screen on QUOTA_EXCEEDED
+      return rejectWithValue({
+        message: data?.error || 'Failed to create AI suggestion',
+        code: data?.code,
+        usage: data?.usage,
+      })
     }
   }
 )
@@ -100,7 +106,7 @@ const aiSlice = createSlice({
       })
       .addCase(createAISuggestion.rejected, (state, action) => {
         state.creating = false
-        state.createError = action.payload
+        state.createError = action.payload?.message || 'Failed to create AI suggestion'
       })
       
       // Delete suggestion

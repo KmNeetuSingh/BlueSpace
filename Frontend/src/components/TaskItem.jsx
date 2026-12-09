@@ -3,11 +3,13 @@ import { useDispatch, useSelector } from 'react-redux'
 import { updateTask, deleteTask } from '../store/tasksSlice'
 import { toggleSubItem } from '../store/uiSlice'  
 import { useTranslation } from 'react-i18next'
+import { addDays, dateOnly, formatDay, localToday } from '../utils/dates'
 import '../i18n'
 
 export default function TaskItem({ task }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const dispatch = useDispatch()
+  const goal = useSelector(state => task.goal_id ? state.goals.items.find(g => g.id === task.goal_id) : null)
   
   // Get subItemDone for this task
   const allSubItems = useSelector(state => state.ui.subItemDone)
@@ -55,16 +57,15 @@ export default function TaskItem({ task }) {
     }
   }
 
-  const formatDate = (dateString) => {
-    if (!dateString) return null
-    const date = new Date(dateString)
-    const today = new Date()
-    const tomorrow = new Date(today)
-    tomorrow.setDate(tomorrow.getDate() + 1)
-    
-    if (date.toDateString() === today.toDateString()) return 'Today'
-    if (date.toDateString() === tomorrow.toDateString()) return 'Tomorrow'
-    return date.toLocaleDateString()
+  // Due dates are stored as midnight UTC of the day, so compare the day itself;
+  // converting to a local Date would show the day before west of UTC.
+  const today = localToday()
+  const due = dateOnly(task.due_date)
+  const overdue = Boolean(due) && !task.completed && due < today
+  const formatDate = () => {
+    if (due === today) return t('today')
+    if (due === addDays(today, 1)) return t('tomorrow')
+    return formatDay(due, i18n.language)
   }
 
   return (
@@ -92,9 +93,12 @@ export default function TaskItem({ task }) {
               </span>
             )}
             {task.due_date && (
-              <span className="date-badge">
-                📅 {formatDate(task.due_date)}
+              <span className={`date-badge ${overdue ? 'overdue' : ''}`}>
+                📅 {formatDate()}{overdue && ` · ${t('missed')}`}
               </span>
+            )}
+            {goal && (
+              <span className="goal-chip" title={goal.title}>🎯 {goal.title}</span>
             )}
           </div>
         </div>

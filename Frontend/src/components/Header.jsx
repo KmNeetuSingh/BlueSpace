@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { toggleTheme } from '../store/uiSlice'
 import { selectIsAuthenticated, logout } from '../store/authSlice'
+import { openUpgrade, openBillingPortal } from '../store/billingSlice'
 import LanguageSwitcher from './LanguageSwitcher'
 import { useTranslation } from 'react-i18next'
 import './Header.css'
@@ -13,6 +14,9 @@ const Header = React.memo(() => {
   const user = useSelector(state => state.auth.user)
   const theme = useSelector(state => state.ui.theme)
   const { t } = useTranslation()
+  const plan = useSelector(state => state.billing.plan)
+  const canManageBilling = useSelector(state => state.billing.canManageBilling)
+  const redirecting = useSelector(state => state.billing.redirecting)
 
   const handleToggleTheme = useCallback(() => {
     dispatch(toggleTheme())
@@ -20,6 +24,15 @@ const Header = React.memo(() => {
 
   const handleLogout = useCallback(() => {
     dispatch(logout())
+  }, [dispatch])
+
+  const handleUpgrade = useCallback(() => {
+    dispatch(openUpgrade())
+  }, [dispatch])
+
+  const handleManageBilling = useCallback(async () => {
+    const result = await dispatch(openBillingPortal())
+    if (openBillingPortal.fulfilled.match(result)) window.location.assign(result.payload)
   }, [dispatch])
 
   return (
@@ -41,6 +54,17 @@ const Header = React.memo(() => {
       <div className="row">
         {isAuthed ? (
           <>
+            {plan === 'pro' && <span className="pro-badge">{t('pro_badge')}</span>}
+            {plan === 'free' && (
+              <button className="btn primary" onClick={handleUpgrade}>
+                ⭐ {t('upgrade')}
+              </button>
+            )}
+            {plan === 'pro' && canManageBilling && (
+              <button className="btn ghost" onClick={handleManageBilling} disabled={redirecting}>
+                {t('manage_billing')}
+              </button>
+            )}
             <span className="subtitle" aria-label={user?.user_metadata?.full_name || user?.email}>
               {user?.user_metadata?.full_name || user?.email}
             </span>

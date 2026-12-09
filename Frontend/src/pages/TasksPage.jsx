@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchTasks, addTask } from '../store/tasksSlice'
+import { fetchGoals } from '../store/goalsSlice'
 import TaskItem from '../components/TaskItem'
 import AISuggestionsEnhanced from '../components/AISuggestionsEnhanced'
+import GoalPlanner from '../components/GoalPlanner'
+import { addDays, dateOnly, localToday } from '../utils/dates'
 import { useTranslation } from 'react-i18next'
 import '../i18n'
 
@@ -23,7 +26,10 @@ export default function TasksPage() {
     console.log('TasksPage state changed:', { items: items?.length, status, error: error || 'none' })
   }, [items, status, error])
 
-  useEffect(() => { dispatch(fetchTasks()) }, [dispatch])
+  useEffect(() => {
+    dispatch(fetchTasks())
+    dispatch(fetchGoals())
+  }, [dispatch])
 
   async function onAdd(e) {
     e.preventDefault()
@@ -54,26 +60,36 @@ export default function TasksPage() {
     }
   }
 
-  const filteredTasks = items.filter(task => {
-    const matchesFilter = task.title?.toLowerCase().includes(filter.trim().toLowerCase())
-    switch (activeCategory) {
+  const today = localToday()
+  const weekAhead = addDays(today, 7)
+
+  function inCategory(task, category) {
+    const due = dateOnly(task.due_date)
+    switch (category) {
       case 'inbox':
-        return matchesFilter && !task.completed
-      case 'today': {
-        const today = new Date().toISOString().split('T')[0]
-        return matchesFilter && task.due_date?.startsWith(today)
-      }
-      case 'upcoming': {
-        const tomorrow = new Date()
-        tomorrow.setDate(tomorrow.getDate() + 1)
-        return matchesFilter && task.due_date && new Date(task.due_date) > tomorrow
-      }
+        // A long goal plan would flood the inbox, so its tasks appear here
+        // only from a week before they are due (missed ones stay visible).
+        return !task.completed && (!task.goal_id || !due || due <= weekAhead)
+      case 'today':
+        return due === today
+      case 'upcoming':
+        return !task.completed && due > today
       case 'completed':
-        return matchesFilter && task.completed
+        return Boolean(task.completed)
       default:
-        return matchesFilter
+        return true
     }
-  })
+  }
+
+  // Soonest first; tasks without a date last.
+  const byDueDate = (a, b) =>
+    (dateOnly(a.due_date) || '9999').localeCompare(dateOnly(b.due_date) || '9999') ||
+    (a.goal_order ?? 0) - (b.goal_order ?? 0)
+
+  const query = filter.trim().toLowerCase()
+  const filteredTasks = items
+    .filter(task => task.title?.toLowerCase().includes(query) && inCategory(task, activeCategory))
+    .sort(byDueDate)
 
   const categories = [
     { id: 'inbox', label: t('inbox'), icon: '📥' },
@@ -117,10 +133,7 @@ export default function TasksPage() {
               {category.label}
             </span>
             <span className="nav-item-count">
-              {category.id === 'inbox' && items.filter(t => !t.completed).length}
-              {category.id === 'today' && items.filter(t => t.due_date?.startsWith(new Date().toISOString().split('T')[0])).length}
-              {category.id === 'upcoming' && items.filter(t => t.due_date && new Date(t.due_date) > new Date(new Date().setDate(new Date().getDate() + 1))).length}
-              {category.id === 'completed' && items.filter(t => t.completed).length}
+              {items.filter(task => inCategory(task, category.id)).length}
             </span>
           </button>
         ))}
@@ -167,6 +180,9 @@ export default function TasksPage() {
             </form>
           </div>
         )}
+
+        {/* Goal plans */}
+        {(activeCategory === 'inbox' || activeCategory === 'today') && <GoalPlanner />}
 
         {/* Search */}
         <div className="card" style={{ marginBottom: '20px' }}>

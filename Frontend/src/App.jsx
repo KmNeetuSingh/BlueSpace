@@ -8,6 +8,9 @@ import RegisterPage from './pages/RegisterPage'
 import TasksPage from './pages/TasksPage'
 import LandingPage from './pages/LandingPage'
 import Header from './components/Header'
+import UpgradeModal from './components/UpgradeModal'
+import CheckoutReturnBanner from './components/CheckoutReturnBanner'
+import { fetchBillingStatus } from './store/billingSlice'
 
 function App() {
   const dispatch = useDispatch()
@@ -23,14 +26,20 @@ function App() {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
+  useEffect(() => {
+    if (isAuthed) dispatch(fetchBillingStatus())
+  }, [isAuthed, dispatch])
+
   return (
     <div className={location.pathname === '/' ? '' : 'container'}>
       <Header />
+      {isAuthed && <CheckoutReturnBanner />}
       <Routes>
         <Route path="/" element={isAuthed ? <TasksPage /> : <LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
       </Routes>
+      {isAuthed && <UpgradeModal />}
     </div>
   )
 }

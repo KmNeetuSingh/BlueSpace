@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import api from '../utils/api'
+import { createGoal, rescheduleGoal, deleteGoal } from './goalsSlice'
 
 export const fetchTasks = createAsyncThunk('tasks/fetch', async (_, { rejectWithValue }) => {
   try { 
@@ -47,6 +48,15 @@ const tasksSlice = createSlice({
       })
       .addCase(updateTask.fulfilled, (s, a) => { const i = s.items.findIndex(t => t.id === a.payload.id); if (i>=0) s.items[i] = a.payload })
       .addCase(deleteTask.fulfilled, (s, a) => { s.items = s.items.filter(t => t.id !== a.payload) })
+      // A goal plan's tasks are ordinary tasks, so keep this list in step with goals.
+      .addCase(createGoal.fulfilled, (s, a) => { s.items.push(...a.payload.tasks) })
+      .addCase(rescheduleGoal.fulfilled, (s, a) => {
+        for (const task of a.payload.tasks) {
+          const i = s.items.findIndex(t => t.id === task.id)
+          if (i >= 0) s.items[i] = task
+        }
+      })
+      .addCase(deleteGoal.fulfilled, (s, a) => { s.items = s.items.filter(t => t.goal_id !== a.payload) })
   }
 })
 

@@ -39,6 +39,22 @@ export const aiSuggestionsAPI = {
   deleteSuggestion: (id) => api.delete(`/ai/${id}`)
 }
 
+// Goal plans
+export const goalsAPI = {
+  list: () => api.get('/goals'),
+  create: (data) => api.post('/goals', data),
+  reschedule: (id, today) => api.post(`/goals/${id}/reschedule`, { today }),
+  remove: (id) => api.delete(`/goals/${id}`),
+}
+
+// Plans and payments
+export const billingAPI = {
+  plans: () => api.get('/billing/plans'),
+  status: () => api.get('/billing/status'),
+  checkout: (interval) => api.post('/billing/checkout', { interval }),
+  portal: () => api.post('/billing/portal'),
+}
+
 export default api
 
 

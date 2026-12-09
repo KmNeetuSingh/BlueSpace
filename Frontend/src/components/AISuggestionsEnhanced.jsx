@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchAISuggestions, createAISuggestion, deleteAISuggestion, toggleCheckbox, clearErrors } from '../store/aiSlice'
 import { addTask, fetchTasks } from '../store/tasksSlice'
+import { openUpgrade } from '../store/billingSlice'
 import { useTranslation } from 'react-i18next'
 import '../i18n'
 
@@ -9,6 +10,8 @@ export default function AIFloatingWidget() {
   const { t } = useTranslation()
   const dispatch = useDispatch()
   const { suggestions, creating, error, createError, checkedItems } = useSelector(s => s.ai)
+  const { plan, usage } = useSelector(s => s.billing)
+  const quotaReached = Boolean(usage && usage.used >= usage.limit)
 
   const [open, setOpen] = useState(false)
   const [prompt, setPrompt] = useState('')
@@ -38,6 +41,10 @@ export default function AIFloatingWidget() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (quotaReached) {
+      dispatch(openUpgrade('QUOTA_EXCEEDED'))
+      return
+    }
     if (!prompt.trim()) return
     let enhancedPrompt = prompt.trim()
     if (responseLength === 'short') enhancedPrompt += "\nKeep it short (1-3 points)."
@@ -117,8 +124,23 @@ export default function AIFloatingWidget() {
               <option value="medium">{t('medium_points')}</option>
               <option value="long">{t('long_points')}</option>
             </select>
-            <button type="submit" className="btn primary" disabled={creating} style={{ width: '100%', marginBottom: 8 }}>{creating ? t('generating') : t('generate_suggestion')}</button>
+            <button type="submit" className="btn primary" disabled={creating} style={{ width: '100%', marginBottom: 8 }}>{creating ? t('generating') : quotaReached ? `⭐ ${t('upgrade_to_pro')}` : t('generate_suggestion')}</button>
           </form>
+
+          {usage && (
+            <div className="usage-meter">
+              <div className="usage-bar" aria-hidden>
+                <span style={{ width: `${Math.min(100, (usage.used / usage.limit) * 100)}%` }} />
+              </div>
+              <div className="space-between">
+                <span>{t('ai_usage', { used: usage.used, limit: usage.limit })}</span>
+                {plan === 'free' && (
+                  <button type="button" className="link-btn" onClick={() => dispatch(openUpgrade())}>{t('upgrade')}</button>
+                )}
+              </div>
+            </div>
+          )}
+          {(createError || error) && <p className="form-error">{createError || error}</p>}
 
           {/* AI Suggestions */}
           {suggestions.map(s => {

@@ -657,3 +657,315 @@ html[data-theme="dark"] .task-sidebar {
     width: 100%;
   }
 }
+
+/* ---- Plans and payments ---- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2000;
+}
+.modal {
+  width: min(420px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  padding: 24px;
+}
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--priority-medium) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--priority-medium) 40%, transparent);
+  font-size: 14px;
+}
+.form-error {
+  margin: 8px 0 0;
+  color: var(--priority-high);
+  font-size: 14px;
+}
+.fine-print {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.interval-toggle {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.interval-toggle button {
+  flex: 1;
+  padding: 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.interval-toggle button.active {
+  background: var(--brand);
+  color: #fff;
+}
+.save-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.price-big {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.price-big span {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.plan-features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.plan-features li {
+  padding: 4px 0 4px 24px;
+  position: relative;
+}
+.plan-features li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+.pro-badge {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.usage-meter {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.usage-bar {
+  height: 6px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.usage-bar span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  transition: width 0.3s ease;
+}
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.checkout-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 14px;
+}
+.checkout-banner.success {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.pricing {
+  margin-top: 48px;
+  text-align: center;
+}
+.pricing h2 {
+  margin: 0 0 8px;
+}
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  max-width: 640px;
+  margin: 24px auto 0;
+  text-align: left;
+}
+.price-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-bg);
+}
+.price-card h3 {
+  margin: 0;
+}
+.price-card .plan-features {
+  flex: 1;
+}
+.price-card.featured {
+  border: 2px solid var(--brand);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* The light theme never set --text-secondary, so ghost buttons kept the dark
+   theme's pale grey and almost vanished on white. */
+html[data-theme="light"] {
+  --text-secondary: #475569;
+}
+
+/* ---- Goal plans ---- */
+.goal-planner {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.goal-planner .checkout-banner {
+  margin: 0;
+}
+.goal-card,
+.goal-form {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-bg);
+}
+.goal-card.status-behind {
+  border-color: var(--priority-medium);
+}
+.goal-card.status-completed {
+  border-color: var(--accent);
+}
+.goal-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+.goal-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.goal-status {
+  font-weight: 600;
+}
+.goal-status.on_track,
+.goal-status.completed {
+  color: var(--accent);
+}
+.goal-status.behind,
+.goal-status.tight,
+.goal-status.past_target {
+  color: var(--priority-medium);
+}
+.goal-next {
+  font-size: 14px;
+}
+.goal-card > .btn.primary {
+  justify-self: start;
+}
+.goal-card .usage-bar {
+  height: 8px;
+  margin: 0;
+}
+.btn.small {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.new-goal-btn {
+  justify-self: start;
+}
+.goal-form h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.goal-form .field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  flex: 1;
+}
+.goal-form .field .textarea,
+.goal-form .field .input,
+.goal-form .field .select {
+  width: 100%;
+  color: var(--text);
+}
+.goal-form-row {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.goal-form > .btn.primary {
+  padding: 12px 16px;
+}
+.example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--brand);
+}
+.date-badge.overdue {
+  color: var(--priority-high);
+  font-weight: 600;
+}
+.goal-chip {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}

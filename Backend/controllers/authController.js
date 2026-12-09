@@ -1,4 +1,6 @@
-const supabase = require("../config/supabase");
+// Sign-in and sign-up each use a fresh client. Doing them on the shared client
+// would leave it holding that user's session for every request that follows.
+const { createAuthClient } = require("../config/supabase");
 
 // supabase-js reports "fetch failed" when it cannot reach the project at all
 // (wrong SUPABASE_URL, or the project was paused or deleted).
@@ -32,7 +34,7 @@ exports.register = async (req, res) => {
       const full_name = options?.data?.full_name || '';
       const preferred_language = options?.data?.preferred_language || 'en';
 
-      const { data, error } = await supabase.auth.signUp({
+      const { data, error } = await createAuthClient().auth.signUp({
         email: newEmail,
         password,
         options: {
@@ -77,7 +79,9 @@ exports.login = async (req, res) => {
         return res.status(400).json({ error: 'Invalid email format' });
       }
 
-      // 2️⃣ Login via Supabase Auth
+      // 2️⃣ Login via Supabase Auth. After this, `supabase` holds the new session
+      // in memory only, so the profile query below runs as this user.
+      const supabase = createAuthClient();
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,

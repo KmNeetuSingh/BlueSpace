@@ -1,45 +1,22 @@
-const supabase = require('../config/supabase')
+// Every query here goes through req.supabase, which the auth middleware creates
+// with the caller's own token. RLS ("own todos") then limits each user to their
+// own rows. The .eq('user_id', ...) filters are kept as a second guard.
 
 // Get all tasks for logged-in user
 exports.getTasks = async (req, res) => {
   try {
-    const lang = (req.header('X-Lang') || req.user?.preferred_language || 'en').toLowerCase()
-    
-    // Ensure user_id matches auth.uid() format
     const userId = req.user.auth_user_id || req.user.id
-    console.log('🔍 Fetching tasks for user_id:', userId)
-    
-    // Use admin client to bypass RLS
-    const { createClient } = require('@supabase/supabase-js')
-    const supabaseAdmin = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_KEY,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      }
-    )
-    
-    const { data, error } = await supabaseAdmin
+
+    const { data, error } = await req.supabase
       .from('todos')
       .select('*')
       .eq('user_id', userId)
-
-    console.log('🔍 Database query results:')
-    console.log('- User ID being searched:', userId)
-    console.log('- Total rows found:', data?.length || 0)
-    console.log('- Raw data:', data)
-    console.log('- Error:', error)
 
     if (error) {
       console.error('❌ Database query error:', error)
       return res.status(500).json({ error: error.message })
     }
 
-    // Return tasks as-is since we don't have multilingual fields in the schema
-    console.log('✅ Returning tasks to frontend:', data)
     res.json(data)
   } catch (err) {
     console.error('🚨 Unexpected error in getTasks:', err)
@@ -51,72 +28,41 @@ exports.getTasks = async (req, res) => {
 exports.createTask = async (req, res) => {
   try {
     const { title, notes, completed, priority, due_date, description } = req.body
-    
-    // Validate input
+
     if (!title?.trim()) {
-      return res.status(400).json({ error: 'Task title is required' });
+      return res.status(400).json({ error: 'Task title is required' })
     }
 
-    // Ensure user_id matches auth.uid() format
+    // Owner always comes from the verified token, never from the request body
     const userId = req.user.auth_user_id || req.user.id
-    
     if (!userId) {
-      return res.status(401).json({ error: 'User authentication required' });
+      return res.status(401).json({ error: 'User authentication required' })
     }
 
-    const newTask = { 
-      user_id: userId, 
-      title: title.trim(), 
+    const newTask = {
+      user_id: userId,
+      title: title.trim(),
       notes: notes?.trim() || description?.trim() || null,
       completed: completed || false,
       priority: priority || 'medium',
-      due_date: due_date || null
+      due_date: due_date || null,
     }
 
-    console.log('Creating task with user_id:', userId)
-    console.log('New task data:', newTask)
-
-    // Use service role client to bypass RLS issues
-    console.log('Attempting insert with service role...')
-    const { createClient } = require('@supabase/supabase-js')
-    const supabaseAdmin = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_KEY,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      }
-    )
-    
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await req.supabase
       .from('todos')
       .insert(newTask)
       .select()
       .single()
 
     if (error) {
-      console.error('Ultimate task creation failure:', error)
-      return res.status(500).json({ 
-        error: error.message,
-        details: error.details,
-        hint: error.hint,
-        code: error.code,
-        user_id_used: userId,
-        fix_tip: 'Run SQL: ALTER TABLE todos DISABLE ROW LEVEL SECURITY;'
-      })
+      console.error('Task creation failed:', error)
+      return res.status(400).json({ error: error.message, code: error.code })
     }
 
-    console.log('✅ Task created successfully:', data)
     return res.status(201).json(data)
-  
   } catch (err) {
     console.error('🚨 Unexpected error:', err)
-    return res.status(500).json({ 
-      error: err.message || 'Unknown error',
-      fix_tip: 'Check Backend logs and run: ALTER TABLE todos DISABLE ROW LEVEL SECURITY;'
-    })
+    return res.status(500).json({ error: err.message || 'Unknown error' })
   }
 }
 
@@ -138,29 +84,15 @@ exports.updateTask = async (req, res) => {
       return res.status(400).json({ error: 'Task ID is required' })
     }
 
-    // Ensure user_id matches auth.uid() format
     const userId = req.user.auth_user_id || req.user.id
 
-    // Use admin client to bypass RLS
-    const { createClient } = require('@supabase/supabase-js')
-    const supabaseAdmin = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_KEY,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      }
-    )
-
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await req.supabase
       .from('todos')
       .update(changes)
       .eq('id', id)
-      .eq('user_id', userId) // Ensure user can only update their own tasks
+      .eq('user_id', userId)
       .select()
-      .single()
+      .maybeSingle()
 
     if (error) {
       console.error('Update task error:', error)
@@ -171,7 +103,6 @@ exports.updateTask = async (req, res) => {
       return res.status(404).json({ error: 'Task not found or not authorized' })
     }
 
-    console.log('✅ Task updated successfully:', data)
     res.json(data)
   } catch (err) {
     console.error('🚨 Unexpected error updating task:', err)
@@ -188,29 +119,15 @@ exports.deleteTask = async (req, res) => {
       return res.status(400).json({ error: 'Task ID is required' })
     }
 
-    // Ensure user_id matches auth.uid() format
     const userId = req.user.auth_user_id || req.user.id
 
-    // Use admin client to bypass RLS
-    const { createClient } = require('@supabase/supabase-js')
-    const supabaseAdmin = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_KEY,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      }
-    )
-
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await req.supabase
       .from('todos')
       .delete()
       .eq('id', id)
-      .eq('user_id', userId) // Ensure user can only delete their own tasks
+      .eq('user_id', userId)
       .select()
-      .single()
+      .maybeSingle()
 
     if (error) {
       console.error('Delete task error:', error)
@@ -221,7 +138,6 @@ exports.deleteTask = async (req, res) => {
       return res.status(404).json({ error: 'Task not found or not authorized' })
     }
 
-    console.log('✅ Task deleted successfully:', data)
     res.json({ message: 'Task deleted successfully', data })
   } catch (err) {
     console.error('🚨 Unexpected error deleting task:', err)

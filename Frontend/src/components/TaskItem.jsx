@@ -73,7 +73,7 @@ export default function TaskItem({ task }) {
       borderLeft: `4px solid ${getPriorityColor(task.priority)}`
     }}>
       <div className="space-between">
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           {editing ? (
             <input className="input" value={title} onChange={e=>setTitle(e.target.value)} />
           ) : (
@@ -86,7 +86,7 @@ export default function TaskItem({ task }) {
           )}
           
           {/* Priority and Due Date */}
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 12px', alignItems: 'center', marginBottom: '8px' }}>
             {task.priority && (
               <span className={`priority-indicator priority-${task.priority}`}>
                 {getPriorityIcon(task.priority)} {task.priority.toUpperCase()}

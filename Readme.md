@@ -1589,6 +1589,23 @@ Handle Error:
 
 ---
 
+## Goal plans (the core feature)
+
+The user types a goal ("Crack NEET with 650+ marks"), a finish date and how much time they have each day. BlueSpace turns it into a dated daily plan in their language, and **when they miss days, it moves the plan forward** so they still finish on time.
+
+**How it works**
+- `POST /goals`: Gemini returns an ordered list of concrete tasks with steps and time estimates (JSON). `Backend/services/planner.js` validates them and gives each a due date, spreading the work from today to the day before the finish date, in proportion to effort. Tasks are saved as ordinary `todos` (with `goal_id`, `goal_order`, `estimated_minutes`), so they appear in Today and Upcoming. A plan uses one AI suggestion from the monthly quota.
+- `POST /goals/:id/reschedule` (**Pro**): spreads every unfinished task again from today. It makes no AI call, so it is instant and free to run. For Pro users the app runs it on its own when it opens and finds missed tasks. Free users see "Fix my plan ⭐", which opens the upgrade screen.
+- `GET /goals`, `DELETE /goals/:id` (deleting a goal deletes its tasks).
+- Status (on track / behind / tighter / done) is calculated in the browser from the tasks, so it updates as soon as a task is ticked (`Frontend/src/utils/goalProgress.js`).
+
+| | Free | Pro |
+|---|---|---|
+| Goal plans at once | `FREE_GOALS` (1) | `PRO_GOALS` (20) |
+| Plan fixes itself after missed days | No | Yes |
+
+---
+
 ## Payments (Free and Pro plans)
 
 BlueSpace sells a Pro subscription through [Dodo Payments](https://dodopayments.com), which acts as merchant of record: it charges buyers worldwide in their local currency, files the sales tax / VAT / GST, and pays out to an Indian bank account.

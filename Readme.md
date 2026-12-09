@@ -1606,6 +1606,25 @@ The user types a goal ("Crack NEET with 650+ marks"), a finish date and how much
 
 ---
 
+## Telegram daily reminders
+
+Every day at the hour each user picks (in their own time zone and language), a Telegram bot sends that day's tasks. Each task has a ✅ button that marks it done. For Pro users, plans with missed days are fixed before the message goes out, and the message says what moved. Free users who fall behind get a short nudge towards Pro.
+
+**How it works**
+- In the app, **Connect Telegram** returns a `t.me/<bot>?start=<code>` link with a one-time code (valid 15 minutes). Pressing Start sends the code to `POST /telegram/webhook`, which links that chat to the account. One chat belongs to one account.
+- `POST /telegram/cron` (header `x-cron-secret`) sends every reminder that is due. A message is due from the chosen hour, for up to 6 hours, once per local day. The day is claimed in the database before sending, so overlapping runs never send twice. The server also checks every 5 minutes while it is awake.
+- Bot commands: `/today` (send the list now) and `/stop` (turn reminders off). If a user blocks the bot, their reminders switch off automatically.
+- Webhook calls are checked against a secret derived from the bot token, which Telegram sends back in a header.
+
+**Setup**
+1. Run `Backend/supabase-setup.sql` again (adds `telegram_links`).
+2. In Telegram, talk to **@BotFather**: `/newbot`, choose a name and username, and copy the token into `TELEGRAM_BOT_TOKEN`.
+3. Set `BACKEND_URL` to the public backend address and `CRON_SECRET` to a long random string, then redeploy. The log should say `Telegram webhook registered`.
+4. Free plans of Render sleep when idle, so add a free job at [cron-job.org](https://cron-job.org): every 15 minutes, `POST https://<backend>/telegram/cron` with header `x-cron-secret: <CRON_SECRET>`. This also wakes the server.
+5. In the app, tap **Connect Telegram**, press Start, then **Send now** to see a message.
+
+---
+
 ## Payments (Free and Pro plans)
 
 BlueSpace sells a Pro subscription through [Dodo Payments](https://dodopayments.com), which acts as merchant of record: it charges buyers worldwide in their local currency, files the sales tax / VAT / GST, and pays out to an Indian bank account.

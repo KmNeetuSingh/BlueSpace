@@ -5,6 +5,7 @@ import { fetchGoals } from '../store/goalsSlice'
 import TaskItem from '../components/TaskItem'
 import AISuggestionsEnhanced from '../components/AISuggestionsEnhanced'
 import GoalPlanner from '../components/GoalPlanner'
+import TelegramReminders from '../components/TelegramReminders'
 import { addDays, dateOnly, localToday } from '../utils/dates'
 import { useTranslation } from 'react-i18next'
 import '../i18n'
@@ -138,6 +139,7 @@ export default function TasksPage() {
           </button>
         ))}
       </div>
+      <TelegramReminders />
     </div>
 
     {/* Floating AI Assistant outside sidebar */}

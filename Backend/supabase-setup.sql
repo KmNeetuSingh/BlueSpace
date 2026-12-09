@@ -144,3 +144,28 @@ alter table public.todos add column if not exists goal_order integer;
 alter table public.todos add column if not exists estimated_minutes integer;
 
 create index if not exists todos_goal_idx on public.todos (goal_id, goal_order);
+
+-- ---------------------------------------------------------------------------
+-- Telegram daily reminders. Safe to run again on an existing project.
+-- ---------------------------------------------------------------------------
+
+-- One row per user who started connecting Telegram. Written only by the
+-- backend (the bot's webhook has no user session), so users may only read it.
+create table if not exists public.telegram_links (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  chat_id bigint unique,                     -- set when the user presses Start in Telegram
+  link_code text unique,                     -- one-time code in the t.me link, valid 15 minutes
+  link_code_expires_at timestamptz,
+  enabled boolean not null default true,
+  remind_hour smallint not null default 7 check (remind_hour between 0 and 23),
+  timezone text not null default 'UTC',      -- IANA name, e.g. Asia/Kolkata
+  lang text not null default 'en',
+  last_reminder_on date not null default '1970-01-01', -- local date of the last daily message
+  linked_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.telegram_links enable row level security;
+drop policy if exists "read own telegram link" on public.telegram_links;
+create policy "read own telegram link" on public.telegram_links
+  for select using (auth.uid() = user_id);

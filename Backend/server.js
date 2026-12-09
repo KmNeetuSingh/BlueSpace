@@ -11,6 +11,8 @@ const aiRoutes = require("./routes/aiRoute");
 const authRoutes = require("./routes/authRoutes");
 const billingRoutes = require("./routes/billingRoutes");
 const goalRoutes = require("./routes/goalRoutes");
+const telegramRoutes = require("./routes/telegramRoutes");
+const reminders = require("./services/reminders");
 const billingController = require("./controllers/billingController");
 
 const app = express();
@@ -42,6 +44,7 @@ app.use("/ai", aiRoutes);
 app.use("/auth", authRoutes);
 app.use("/billing", billingRoutes);
 app.use("/goals", goalRoutes);
+app.use("/telegram", telegramRoutes);
 
 // Health check
 app.get("/health", (req, res) => {
@@ -68,4 +71,5 @@ app.use((req, res) => {
 // Start the server
 app.listen(PORT, () => {
   console.log(` Server is running on port ${PORT}`);
+  reminders.start(); // Telegram webhook + reminder timer, if TELEGRAM_BOT_TOKEN is set
 });

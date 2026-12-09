@@ -47,6 +47,15 @@ export const goalsAPI = {
   remove: (id) => api.delete(`/goals/${id}`),
 }
 
+// Daily reminders on Telegram
+export const telegramAPI = {
+  status: () => api.get('/telegram/status'),
+  link: (data) => api.post('/telegram/link', data),
+  update: (changes) => api.put('/telegram/settings', changes),
+  test: () => api.post('/telegram/test'),
+  unlink: () => api.delete('/telegram/link'),
+}
+
 // Plans and payments
 export const billingAPI = {
   plans: () => api.get('/billing/plans'),

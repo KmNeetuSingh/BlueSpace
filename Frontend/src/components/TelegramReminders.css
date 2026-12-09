@@ -1,0 +1,52 @@
+.tg-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-bg);
+}
+.tg-title {
+  font-weight: 700;
+}
+.tg-text,
+.tg-muted,
+.tg-note {
+  margin: 0;
+  font-size: 13px;
+}
+.tg-text {
+  color: var(--text-secondary, var(--text));
+}
+.tg-text.tg-on {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tg-muted {
+  color: var(--muted);
+}
+.tg-note.ok {
+  color: var(--accent);
+}
+.tg-note.error {
+  color: var(--priority-high);
+}
+.tg-wide {
+  width: 100%;
+}
+.tg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.tg-row .select {
+  max-width: 130px;
+}
+.tg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

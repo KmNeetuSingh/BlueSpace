@@ -3,12 +3,12 @@
 // applies); AI usage goes through entitlements, which uses the service key.
 const gemini = require("../services/gemini");
 const planner = require("../services/planner");
+const goalPlans = require("../services/goalPlans");
 const { getPlan, reserveAIUse, releaseAIUse } = require("../services/entitlements");
 const { MAX_PLAN_DAYS } = require("../config/plans");
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const userIdOf = (req) => req.user.auth_user_id || req.user.id;
-const dateOf = (timestamp) => (timestamp || "").slice(0, 10);
 
 // The browser sends its local date, because "today" depends on the user's time
 // zone. Anything more than a day away from the server's date is ignored.
@@ -193,51 +193,12 @@ exports.rescheduleGoal = async (req, res) => {
       });
     }
 
-    const { data: open, error } = await req.supabase
-      .from("todos")
-      .select("*")
-      .eq("goal_id", goal.id)
-      .eq("user_id", userId)
-      .eq("completed", false)
-      .order("goal_order", { ascending: true });
-    if (error) throw error;
-
-    const missed = open.filter((t) => t.due_date && dateOf(t.due_date) < today).length;
-    const newDates = planner.spreadDueDates(
-      open.map((t) => t.estimated_minutes || goal.minutes_per_day),
-      today,
-      goal.target_date
-    );
-    const changes = open
-      .map((task, i) => ({ task, due: newDates[i] }))
-      .filter(({ task, due }) => dateOf(task.due_date) !== due);
-
-    const results = await Promise.all(
-      changes.map(({ task, due }) =>
-        req.supabase
-          .from("todos")
-          .update({ due_date: due })
-          .eq("id", task.id)
-          .eq("user_id", userId)
-          .select("*")
-          .single()
-      )
-    );
-    const failed = results.find((r) => r.error);
-    if (failed) throw failed.error; // running it again finishes the job
-
-    const rescheduledAt = new Date().toISOString();
-    await req.supabase
-      .from("goals")
-      .update({ last_rescheduled_at: rescheduledAt })
-      .eq("id", goal.id)
-      .eq("user_id", userId);
-
+    const result = await goalPlans.rescheduleGoal(req.supabase, goal, userId, today);
     res.json({
-      goal: { ...goal, last_rescheduled_at: rescheduledAt },
-      tasks: results.map((r) => r.data),
-      missed,
-      moved: changes.length,
+      goal: { ...goal, last_rescheduled_at: result.rescheduledAt },
+      tasks: result.tasks,
+      missed: result.missed,
+      moved: result.moved,
     });
   } catch (err) {
     console.error("Reschedule error:", err.message);

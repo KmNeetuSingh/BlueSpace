@@ -6,12 +6,16 @@ const PLANS = {
     aiPerMonth: Number(process.env.FREE_AI_PER_MONTH) || 10,
     goals: Number(process.env.FREE_GOALS) || 1, // goal plans at a time
     autoFix: false, // moving missed tasks forward is the Pro feature
+    // Daily Telegram reminders bring people back, and nudge free users to Pro
+    // when they fall behind. Set FREE_REMINDERS=false to make them Pro-only.
+    reminders: process.env.FREE_REMINDERS !== "false",
   },
   pro: {
     id: "pro",
     aiPerMonth: Number(process.env.PRO_AI_PER_MONTH) || 500,
     goals: Number(process.env.PRO_GOALS) || 20,
     autoFix: true,
+    reminders: true,
   },
 };
 

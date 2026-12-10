@@ -1,14 +1,15 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { fetchPlans } from '../store/billingSlice'
 import { PRICE, formatPrice } from '../config/pricing'
 import PlanPreview from '../components/PlanPreview'
+import { SITE } from '../config/site'
 
 // Used until /billing/plans answers, and if it cannot be reached.
 const DEFAULT_LIMITS = { free: 10, pro: 500, proGoals: 20 }
-const FAQ = ['free', 'miss', 'lang', 'cancel']
+const FAQ = ['free', 'miss', 'lang', 'refund', 'cancel']
 
 export default function LandingPage() {
   const { t } = useTranslation()
@@ -101,6 +102,13 @@ export default function LandingPage() {
             <Link className="btn primary" to="/register">{t('cta_start_free_upgrade')}</Link>
           </div>
         </div>
+        <p className="pricing-trust">
+          <Trans
+            i18nKey="pricing_trust"
+            values={{ days: SITE.refundDays }}
+            components={{ refund: <Link to="/refund-policy" /> }}
+          />
+        </p>
       </section>
 
       <section id="faq" className="lp-section lp-faq" aria-labelledby="faq-title">
@@ -109,7 +117,7 @@ export default function LandingPage() {
           {FAQ.map(key => (
             <details key={key}>
               <summary>{t(`faq_${key}_q`)}</summary>
-              <p>{t(`faq_${key}_a`, { count: freeLimit })}</p>
+              <p>{t(`faq_${key}_a`, { count: freeLimit, days: SITE.refundDays })}</p>
             </details>
           ))}
         </div>
@@ -128,6 +136,12 @@ export default function LandingPage() {
           <a href="#pricing">{t('nav_pricing')}</a>
           <a href="#faq">{t('nav_faq')}</a>
           <Link to="/login">{t('login')}</Link>
+        </nav>
+        <nav className="lp-footer-links">
+          <Link to="/terms">{t('footer_terms')}</Link>
+          <Link to="/privacy">{t('footer_privacy')}</Link>
+          <Link to="/refund-policy">{t('footer_refunds')}</Link>
+          <Link to="/contact">{t('footer_contact')}</Link>
         </nav>
       </footer>
     </div>

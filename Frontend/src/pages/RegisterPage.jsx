@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { registerThunk } from '../store/authSlice'
 import { Link, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import '../i18n'
 
 export default function RegisterPage() {
@@ -51,6 +51,12 @@ export default function RegisterPage() {
           <Link className="btn ghost" to="/login">{t('login')}</Link>
           <button className="btn primary" disabled={status==='loading'}>{status==='loading' ? '...' : t('register')}</button>
         </div>
+        <p className="fine-print register-agree">
+          <Trans
+            i18nKey="register_agree"
+            components={{ terms: <Link to="/terms" />, privacy: <Link to="/privacy" /> }}
+          />
+        </p>
       </form>
     </div>
   )

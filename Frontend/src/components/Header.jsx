@@ -38,7 +38,8 @@ const Header = React.memo(() => {
   return (
     <header className="space-between">
       <div className="row">
-        <Link to="/" className="title" style={{ textDecoration: 'none', color: 'inherit' }}>
+        <Link to="/" className="title brand-link" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <img src="/favicon.svg" alt="" width="28" height="28" />
           {t('brand_name')}
         </Link>
         <LanguageSwitcher />

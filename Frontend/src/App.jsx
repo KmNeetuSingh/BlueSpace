@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import TasksPage from './pages/TasksPage'
 import LandingPage from './pages/LandingPage'
+import LegalPage from './pages/LegalPage'
 import Header from './components/Header'
 import UpgradeModal from './components/UpgradeModal'
 import CheckoutReturnBanner from './components/CheckoutReturnBanner'
@@ -38,6 +39,10 @@ function App() {
         <Route path="/" element={isAuthed ? <TasksPage /> : <LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/terms" element={<LegalPage doc="terms" />} />
+        <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+        <Route path="/refund-policy" element={<LegalPage doc="refund" />} />
+        <Route path="/contact" element={<LegalPage doc="contact" />} />
       </Routes>
       {isAuthed && <UpgradeModal />}
     </div>

@@ -1,0 +1,218 @@
+.plan-preview {
+  --row: 52px;
+  --label-w: 76px;
+  position: relative;
+  margin: 0;
+  padding: 22px 22px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px -28px rgba(2, 6, 23, 0.8), 0 0 0 1px rgba(107, 140, 255, 0.06);
+}
+
+html[data-theme="light"] .plan-preview {
+  box-shadow: 0 30px 60px -30px rgba(18, 26, 53, 0.28);
+}
+
+.pp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pp-goal {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.pp-by {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pp-status {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+.pp-status.behind {
+  color: var(--priority-high);
+  background: color-mix(in srgb, var(--priority-high) 14%, transparent);
+}
+
+.pp-status.ok {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.pp-progress {
+  margin-top: 16px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--raised);
+  overflow: hidden;
+}
+
+.pp-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+}
+
+.pp-progress-label {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Day labels form a fixed column; task rows slide between them. */
+.pp-days {
+  position: relative;
+  margin-top: 16px;
+  height: calc(var(--slots) * var(--row));
+}
+
+.pp-day {
+  height: var(--row);
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+.pp-day.is-today {
+  color: var(--text);
+  font-weight: 700;
+  background: var(--brand-soft);
+  border-radius: 10px;
+  border-top-color: transparent;
+}
+
+.pp-day.is-today + .pp-day {
+  border-top-color: transparent;
+}
+
+.pp-task {
+  position: absolute;
+  top: 0;
+  left: var(--label-w);
+  right: 8px;
+  height: calc(var(--row) - 12px);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text);
+  transform: translateY(calc(var(--slot) * var(--row)));
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1), border-color 0.4s ease,
+    background-color 0.4s ease;
+}
+
+.pp-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-check {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 2px solid var(--muted);
+}
+
+.pp-task.missed {
+  border-color: color-mix(in srgb, var(--priority-high) 55%, transparent);
+  background: color-mix(in srgb, var(--priority-high) 8%, var(--raised));
+}
+
+.pp-task.missed .pp-check {
+  border-color: var(--priority-high);
+}
+
+.pp-missed {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--priority-high);
+}
+
+.pp-task.moved {
+  border-color: var(--brand);
+}
+
+.pp-task.moved .pp-check {
+  border-color: var(--brand);
+}
+
+.pp-toast {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.4s ease 0.5s, transform 0.4s ease 0.5s;
+}
+
+.pp-toast.show {
+  opacity: 1;
+  transform: none;
+}
+
+.pp-replay {
+  position: absolute;
+  right: 14px;
+  bottom: -36px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pp-replay:hover {
+  color: var(--text);
+}
+
+@media (max-width: 480px) {
+  .plan-preview {
+    --label-w: 64px;
+    padding: 18px 14px 14px;
+  }
+  .pp-day {
+    padding-left: 6px;
+    font-size: 12px;
+  }
+  .pp-task {
+    font-size: 13px;
+  }
+}

@@ -3,29 +3,39 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setLanguage } from '../store/uiSlice'
 import '../i18n'
 
+// Two languages, so a two-button switch: one click, and both options stay visible.
+const LANGUAGES = [
+  { code: 'en', label: 'EN', name: 'English' },
+  { code: 'hi', label: 'हिं', name: 'हिंदी' },
+]
+
 export default function LanguageSwitcher() {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const dispatch = useDispatch()
   const lang = useSelector(state => state.ui.language)
 
-  function onChange(e) {
-    const value = e.target.value
-    dispatch(setLanguage(value))
-    i18n.changeLanguage(value)
+  function choose(code) {
+    if (code === lang) return
+    dispatch(setLanguage(code))
+    i18n.changeLanguage(code)
   }
 
   return (
-    <select
-      className="select"
-      value={lang}
-      onChange={onChange}
-      aria-label="Select language"
-      style={{ width: 'auto', paddingRight: 28 }}
-    >
-      <option value="en">English 🇬🇧</option>
-      <option value="hi">हिंदी 🇮🇳</option>
-    </select>
+    <div className="lang-switch" role="group" aria-label={t('language_label')}>
+      {LANGUAGES.map(({ code, label, name }) => (
+        <button
+          key={code}
+          type="button"
+          lang={code}
+          className={lang === code ? 'active' : ''}
+          aria-pressed={lang === code}
+          aria-label={name}
+          title={name}
+          onClick={() => choose(code)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
   )
 }
-
-
